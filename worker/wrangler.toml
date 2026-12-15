@@ -2,6 +2,7 @@
 name = "cloud-pr-dec26"
 main = "app.js"
 compatibility_date = "2026-12-01"
+preview_urls = false   # unused; preview hosts are outside the workers.dev Access app
 assets = { directory = "../dist", binding = "ASSETS", run_worker_first = true }  # every request passes the auth check
 kv_namespaces = [{ binding = "KV", id = "770a8f927d914868b46ef2918dae11f6" }]
 
