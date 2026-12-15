@@ -1,9 +1,0 @@
-<!-- List Report: фільтри (UI.SelectionFields) + таблиця (UI.LineItem) з анотацій -->
-<mvc:View xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:sfb="sap.ui.comp.smartfilterbar" xmlns:st="sap.ui.comp.smarttable" controllerName="suppliers.view.List">
-  <Page title="Suppliers">
-    <sfb:SmartFilterBar id="fb" entitySet="Suppliers" persistencyKey="fb"/>
-    <st:SmartTable entitySet="Suppliers" smartFilterId="fb" tableType="ResponsiveTable" useTablePersonalisation="true" header="Suppliers" showRowCount="true" enableAutoBinding="true" class="sapUiResponsiveContentPadding">
-      <Table mode="None" itemPress=".open"><ColumnListItem type="Navigation"/></Table>
-    </st:SmartTable>
-  </Page>
-</mvc:View>

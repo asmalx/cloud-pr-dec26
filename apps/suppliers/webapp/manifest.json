@@ -1,81 +1,124 @@
 {
- "_version": "1.59.0",
- "sap.app": {
-  "id": "suppliers",
-  "type": "application",
-  "title": "Suppliers",
-  "applicationVersion": {
-   "version": "1.0.0"
-  },
-  "dataSources": {
-   "mainService": {
-    "uri": "/northwind/",
-    "type": "OData",
-    "settings": {
-     "odataVersion": "2.0",
-     "annotations": [
-      "annotation"
-     ]
-    }
-   },
-   "annotation": {
-    "uri": "annotations/annotation.xml",
-    "type": "ODataAnnotation"
-   }
-  }
- },
- "sap.ui5": {
-  "dependencies": {
-   "libs": {
-    "sap.m": {},
-    "sap.ui.comp": {},
-    "sap.uxap": {}
-   }
-  },
-  "models": {
-   "": {
-    "dataSource": "mainService",
-    "settings": {
-     "defaultBindingMode": "OneWay", "useBatch": false
-    }
-   }
-  },
-  "rootView": {
-   "viewName": "suppliers.view.App",
-   "type": "XML",
-   "id": "app",
-   "async": true
-  },
-  "routing": {
-   "config": {
-    "routerClass": "sap.m.routing.Router",
-    "async": true,
-    "type": "View",
-    "viewType": "XML",
-    "path": "suppliers.view",
-    "controlId": "app",
-    "controlAggregation": "pages"
-   },
-   "routes": [
-    {
-     "pattern": "",
-     "name": "list",
-     "target": "list"
+  "_version": "1.59.0",
+  "sap.app": {
+    "id": "suppliers",
+    "type": "application",
+    "title": "Suppliers App",
+    "description": "An SAP Fiori application.",
+    "applicationVersion": {
+      "version": "1.0.0"
     },
-    {
-     "pattern": "Suppliers({id})",
-     "name": "supplier",
-     "target": "supplier"
-    }
-   ],
-   "targets": {
-    "list": {
-     "name": "List"
+    "dataSources": {
+      "mainService": {
+        "uri": "/northwind/",
+        "type": "OData",
+        "settings": {
+          "odataVersion": "2.0",
+          "annotations": [
+            "annotation"
+          ]
+        }
+      },
+      "annotation": {
+        "uri": "annotations/annotation.xml",
+        "type": "ODataAnnotation"
+      }
     },
-    "supplier": {
-     "name": "Supplier"
+    "crossNavigation": {
+      "inbounds": {
+        "suppliersapp-display": {
+          "semanticObject": "suppliersapp",
+          "action": "display",
+          "title": "Suppliers",
+          "subTitle": "KPI",
+          "signature": {
+            "parameters": {},
+            "additionalParameters": "allowed"
+          }
+        }
+      }
     }
-   }
+  },
+  "sap.ui": {
+    "technology": "UI5",
+    "deviceTypes": {
+      "desktop": true,
+      "tablet": true,
+      "phone": true
+    }
+  },
+  "sap.ui5": {
+    "dependencies": {
+      "libs": {
+        "sap.m": {},
+        "sap.ui.comp": {},
+        "sap.ui.generic.app": {},
+        "sap.suite.ui.generic.template": {}
+      }
+    },
+    "models": {
+      "": {
+        "dataSource": "mainService",
+        "preload": true,
+        "settings": {
+          "defaultBindingMode": "TwoWay",
+          "defaultCountMode": "Inline",
+          "refreshAfterChange": false,
+          "useBatch": false
+        }
+      }
+    },
+    "contentDensities": {
+      "compact": true,
+      "cozy": true
+    }
+  },
+  "sap.ui.generic.app": {
+    "_version": "1.3.0",
+    "settings": {
+      "forceGlobalRefresh": false,
+      "objectPageHeaderType": "Dynamic",
+      "showDraftToggle": false
+    },
+    "pages": {
+      "ListReport|Suppliers": {
+        "entitySet": "Suppliers",
+        "component": {
+          "name": "sap.suite.ui.generic.template.ListReport",
+          "list": true,
+          "settings": {
+            "condensedTableLayout": true,
+            "smartVariantManagement": true,
+            "tableSettings": {
+              "type": "ResponsiveTable"
+            },
+            "dataLoadSettings": {
+              "loadDataOnAppLaunch": "always"
+            }
+          }
+        },
+        "pages": {
+          "ObjectPage|Suppliers": {
+            "entitySet": "Suppliers",
+            "component": {
+              "name": "sap.suite.ui.generic.template.ObjectPage"
+            },
+            "pages": {
+              "ObjectPage|Products": {
+                "navigationProperty": "Products",
+                "entitySet": "Products",
+                "component": {
+                  "name": "sap.suite.ui.generic.template.ObjectPage"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "sap.fiori": {
+    "registrationIds": [],
+    "archeType": "transactional"
   }
- }
 }

@@ -1,18 +1,36 @@
-# Аналог SAP Continuous Integration & Delivery: push → build (UI5) → deploy (Cloudflare)
+# Аналог SAP Continuous Integration & Delivery: PR → test + build; push to main → test + build → deploy (Cloudflare)
 name: build-deploy
-on: { push: { branches: [main] }, workflow_dispatch: {} }
+on:
+  pull_request: {}
+  push: { branches: [main] }
+  workflow_dispatch: {}
+concurrency: { group: "${{ github.workflow }}-${{ github.ref }}", cancel-in-progress: true }
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npm test
       - run: ./build.sh
-      - run: npx wrangler deploy --config worker/wrangler.toml && npx wrangler deploy --config worker/api.wrangler.toml
-        if: env.CLOUDFLARE_API_TOKEN != ''          # без секретів — лише збірка
+      - uses: actions/upload-artifact@v4
+        with: { name: dist, path: dist }
+  deploy:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - uses: actions/download-artifact@v5
+        with: { name: dist, path: dist }
+      # the app runtime first: the integration service binds to its Platform entrypoint
+      - run: npx wrangler deploy --config worker/wrangler.toml
+      - run: npx wrangler deploy --config worker/api.wrangler.toml
