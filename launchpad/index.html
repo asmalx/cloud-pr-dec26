@@ -6,7 +6,8 @@
 const app = (title, comp, url) => ({ title, additionalInformation: "SAPUI5.Component=" + comp, applicationType: "URL", url });
 window["sap-ushell-config"] = { defaultRenderer: "fiori2",
   applications: { "HelloWorld-display": app("Hello World", "helloworld", "apps/helloworld"),
-                  "Suppliers-display": app("Suppliers", "suppliers", "apps/suppliers") } };
+                  "Suppliers-display": app("Suppliers", "suppliers", "apps/suppliers"),
+                  "HelloWorldSaaS-display": app("Hello World SaaS (consumer1)", "helloworld", "t/consumer1") } };
 </script>
 <script src="https://ui5.sap.com/1.136.0/test-resources/sap/ushell/bootstrap/sandbox.js" id="sap-ushell-bootstrap"></script>
 <script id="sap-ui-bootstrap" src="https://ui5.sap.com/1.136.0/resources/sap-ui-core.js"

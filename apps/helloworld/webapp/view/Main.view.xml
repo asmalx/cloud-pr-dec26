@@ -2,5 +2,7 @@
   <Page title="Hello World">
     <MessageStrip text="SAPUI5 · GitHub Actions → Cloudflare (замість BTP Cloud Foundry)" type="Success" class="sapUiSmallMargin"/>
     <Text text="Hello from SAPUI5!" class="sapUiSmallMargin"/>
+    <ObjectStatus visible="{= !!${tenant>/tenant} }" class="sapUiSmallMargin" state="Information"
+      text="SaaS tenant: {tenant>/tenant} · subscribed {tenant>/subscribed} · visits {tenant>/visits}"/>
   </Page>
 </mvc:View>

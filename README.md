@@ -29,7 +29,7 @@ curl $A -d '{"productIdentifier":"HT-1000"}' $B/http/products/details           
 curl $A -d '{"firstName":"Ivan","lastName":"Petrenko","department":"Demo","verificationCode":"200"}' $B/http/notif   # ПР2.2 → дзвіночок
 curl $A -d '{"root":{"productIdentifier":"HT-1000","format":"xml"}}' $B/http/products/format   # ПР2.3 (json|xml)
 curl "$B/__scheduled?cron=0+9+*+*+*"                                                          # ПР2.4 (лише локально)
-curl $A -X PUT $B/callback/v1.0/tenants/acme && curl $B/t/acme/                               # ПР3
+curl $A -X PUT $B/callback/v1.0/tenants/consumer1 && curl $B/t/consumer1/api/info                               # ПР3
 ```
 
 ## Деплой
