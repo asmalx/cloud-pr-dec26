@@ -1,10 +1,10 @@
 name = "cloud-pr-dec26"
 main = "index.js"
 compatibility_date = "2026-12-01"
-assets = { directory = "../dist", binding = "ASSETS" }          # launchpad + UI5 apps (замість HTML5 Repo + Work Zone)
-triggers = { crons = ["0 9 * * *"] }          # ПР2.4: Timer щодня о 09:00 UTC
+assets = { directory = "../dist", binding = "ASSETS", run_worker_first = true }  # every request passes the auth check
 kv_namespaces = [{ binding = "KV", id = "770a8f927d914868b46ef2918dae11f6" }]
 
 [vars]
-DESTINATION_NORTHWIND = "https://services.odata.org/V2/Northwind/Northwind.svc/"   # аналог BTP Destination
-TIMER_BODY = '{"firstName":"Scheduler","lastName":"Timer","department":"Demo","verificationCode":"timer"}'
+ACCESS_ISSUER = "https://twilight-haze-f84b.cloudflareaccess.com"   # OIDC issuer (XSUAA analogue); swap for Keycloak/Dex
+ACCESS_AUD = "c161cc1f3d662ac4e2b852ac76ad2cc08f390e37cccbc8ac9f0c3b7bf008f419"                                  # audience tag of the Access application
+DESTINATION_NORTHWIND = "https://services.odata.org/V2/Northwind/Northwind.svc/"   # BTP Destination analogue

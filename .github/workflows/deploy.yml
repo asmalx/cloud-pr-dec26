@@ -9,8 +9,9 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
+      - run: npm test
       - run: ./build.sh
-      - run: npx wrangler deploy --config worker/wrangler.toml
+      - run: npx wrangler deploy --config worker/wrangler.toml && npx wrangler deploy --config worker/api.wrangler.toml
         if: env.CLOUDFLARE_API_TOKEN != ''          # без секретів — лише збірка
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

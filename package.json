@@ -4,10 +4,13 @@
   "scripts": {
     "build": "./build.sh",
     "dev": "./build.sh && wrangler dev --config worker/wrangler.toml",
-    "deploy": "wrangler deploy --config worker/wrangler.toml"
+    "deploy": "wrangler deploy --config worker/wrangler.toml && wrangler deploy --config worker/api.wrangler.toml",
+    "test": "node --test worker/test.mjs",
+    "dev:api": "wrangler dev --config worker/api.wrangler.toml --port 8788 --test-scheduled"
   },
   "devDependencies": {
     "@ui5/cli": "^4",
     "wrangler": "^4"
-  }
+  },
+  "type": "module"
 }

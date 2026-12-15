@@ -10,6 +10,7 @@ sap.ui.define(["sap/m/Popover", "sap/m/NotificationList", "sap/m/NotificationLis
       ns.forEach(n => list.addItem(new Item({ title: n.title, description: n.text, datetime: new Date(n.ts).toLocaleString(), showCloseButton: false })));
     });
     sap.ushell.Container.getRenderer("fiori2").addHeaderEndItem("sap.ushell.ui.shell.ShellHeadItem", { id: "kpiBell", icon: "sap-icon://bell", tooltip: "Notifications", press: e => { load(); pop.openBy(e.getSource()); } }, true, false);
+    fetch("/me").then(x => x.json()).then(me => pop.setTitle(`Notifications · ${me.email}`));
     load(); setInterval(load, 15000);
   });
 });

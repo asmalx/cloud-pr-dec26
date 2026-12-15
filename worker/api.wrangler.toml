@@ -1,0 +1,9 @@
+# Integration service (SAP Integration Suite analogue): iFlows, SaaS provisioning callbacks, timer
+name = "cloud-pr-dec26-api"
+main = "api.js"
+compatibility_date = "2026-12-01"
+triggers = { crons = ["0 9 * * *"] }   # PR2.4: timer iFlow, daily 09:00 UTC
+kv_namespaces = [{ binding = "KV", id = "770a8f927d914868b46ef2918dae11f6" }]   # shared with the app runtime
+
+[vars]
+TIMER_BODY = '{"firstName":"Scheduler","lastName":"Timer","department":"Demo","verificationCode":"timer"}'   # recipient: secret TIMER_RECIPIENT
