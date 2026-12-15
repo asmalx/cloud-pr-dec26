@@ -1,9 +1,10 @@
-# Integration service (SAP Integration Suite analogue): iFlows, SaaS provisioning callbacks, timer
+# Integration service (SAP Integration Suite analogue): iFlows, SaaS subscription callbacks, role assignment, timer.
 name = "cloud-pr-dec26-api"
-main = "api.js"
+main = "integration.js"
 compatibility_date = "2026-12-01"
-triggers = { crons = ["0 9 * * *"] }   # PR2.4: timer iFlow, daily 09:00 UTC
-kv_namespaces = [{ binding = "KV", id = "770a8f927d914868b46ef2918dae11f6" }]   # shared with the app runtime
+triggers = { crons = ["0 7 * * *"] }   # PR2.4: timer iFlow, 09:00 Kyiv in winter (UTC+2); use "0 6 * * *" in summer
+services = [{ binding = "APP", service = "cloud-pr-dec26", entrypoint = "Platform" }]   # no shared storage
 
 [vars]
+DESTINATION_NORTHWIND = "https://services.odata.org/V2/Northwind/Northwind.svc/"   # Destination for the request-reply step
 TIMER_BODY = '{"firstName":"Scheduler","lastName":"Timer","department":"Demo","verificationCode":"timer"}'   # recipient: secret TIMER_RECIPIENT

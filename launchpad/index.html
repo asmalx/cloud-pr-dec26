@@ -1,14 +1,9 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><title>Launchpad (Work Zone)</title>
 <style>html,body{height:100%;margin:0}</style>
-<script>
-// Fiori Launchpad sandbox = аналог SAP Build Work Zone: плитки → застосунки (intent-based navigation)
-const app = (title, comp, url) => ({ title, additionalInformation: "SAPUI5.Component=" + comp, applicationType: "URL", url });
-window["sap-ushell-config"] = { defaultRenderer: "fiori2",
-  applications: { "HelloWorld-display": app("Hello World", "helloworld", "apps/helloworld"),
-                  "Suppliers-display": app("Suppliers", "suppliers", "apps/suppliers"),
-                  "HelloWorldSaaS-display": app("Hello World SaaS (consumer1)", "helloworld", "t/consumer1") } };
-</script>
+<!-- Fiori Launchpad sandbox = SAP Build Work Zone analogue. Tiles come from the Worker, filtered by the user's role collections;
+     relative URLs let the same launchpad serve the provider (/) and every consumer tenant (/t/{tenant}/). -->
+<script src="launchpad-config.js"></script>
 <script src="https://ui5.sap.com/1.136.0/test-resources/sap/ushell/bootstrap/sandbox.js" id="sap-ushell-bootstrap"></script>
 <script id="sap-ui-bootstrap" src="https://ui5.sap.com/1.136.0/resources/sap-ui-core.js"
   data-sap-ui-theme="sap_horizon" data-sap-ui-libs="sap.m, sap.ushell" data-sap-ui-compat-version="edge" data-sap-ui-async="true"
