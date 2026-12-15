@@ -2,6 +2,7 @@
 name = "cloud-pr-dec26-api"
 main = "integration.js"
 compatibility_date = "2026-12-01"
+preview_urls = false   # unused; preview hosts are outside the workers.dev Access app
 triggers = { crons = ["0 7 * * *"] }   # PR2.4: timer iFlow, 09:00 Kyiv in winter (UTC+2); use "0 6 * * *" in summer
 services = [{ binding = "APP", service = "cloud-pr-dec26", entrypoint = "Platform" }]   # no shared storage
 
