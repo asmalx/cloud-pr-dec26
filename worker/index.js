@@ -36,6 +36,8 @@ export default {
     if (p.startsWith("/northwind/")) // Destination "Northwind"
       return fetch(env.DESTINATION_NORTHWIND + p.slice(11) + url.search, { headers: { Accept: req.headers.get("Accept") ?? "*/*" } });
     if (p === "/notifications") return json(await env.KV.get("notifications", "json") ?? []);
+    if (p.startsWith("/http/") && req.method !== "POST")
+      return json({ error: "iFlow endpoint: use POST with a JSON body and Basic Auth", example: "curl -u USER:PASS -H 'Content-Type: application/json' -d '{\"productIdentifier\":\"HT-1000\"}' " + url.origin + "/http/products/details" }, 405);
     if (p.startsWith("/http/") && req.method === "POST") {
       if (!authorized(req, env)) return new Response("Unauthorized", { status: 401, headers: { "WWW-Authenticate": "Basic" } });
       const flow = iflows[p.slice(6)];
