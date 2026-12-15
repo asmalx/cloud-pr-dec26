@@ -1,37 +1,107 @@
-# Хмарні та GRID-технології — ПР1–ПР3 без SAP BTP Trial
+# Cloud & GRID Technologies — Practical Works 1–3 (SAP BTP alternative)
 
-SAP BTP Trial закрито до 2027 р. ([SAP Community](https://community.sap.com/t5/technology-blog-posts-by-sap/update-on-sap-trial-environments/ba-p/14539603)),
-тому ПР виконано на відкритому стеку з тим самим UI5-кодом.
+**Live:** https://cloud-pr-dec26.cloud-pr-dec26.workers.dev
 
-| SAP BTP | Тут | Файл |
-|---|---|---|
-| Business Application Studio + UI5 | UI5 Tooling (`@ui5/cli`), SAPUI5 CDN | `apps/*` |
-| Fiori List Report / Object Page | Smart Controls за OData-анотаціями | `apps/suppliers` |
-| Destination `Northwind` | проксі `/northwind/*` | `worker/index.js` |
-| SAP Build Work Zone (+ Notifications) | Fiori Launchpad sandbox + дзвіночок | `launchpad/` |
-| mbt build / Cloud Foundry | `build.sh` / Cloudflare Workers (static assets + API) | `worker/wrangler.toml` |
-| SAP CI/CD | GitHub Actions | `.github/workflows/deploy.yml` |
-| Integration Suite (iFlow) | маршрути `POST /http/*`, Basic Auth | `worker/index.js` |
-| iFlow Timer | Cron Trigger `0 9 * * *` | `worker/wrangler.toml` |
-| saas-registry + XSUAA (shared) | `PUT/DELETE /callback/v1.0/tenants/{id}`, `/t/{id}/`, дані ізольовані по тенанту (KV) | `worker/index.js` |
+SAP BTP Trial has been offline since November 2026 and will not return before 2027
+([SAP Community announcement](https://community.sap.com/t5/technology-blog-posts-by-sap/update-on-sap-trial-environments/ba-p/14539603)).
+These practical works were done with the same SAPUI5 code and OData annotations. The BTP runtime services were replaced with open equivalents.
 
-## Запуск
+## Architecture
+
+```
+GitHub ──push──▶ GitHub Actions (build: UI5 Tooling) ──deploy──▶ Cloudflare Worker
+                                                                 ├─ static assets: Fiori Launchpad + UI5 apps
+ Browser ─▶ Fiori Launchpad (Work Zone) ─▶ Hello World / Suppliers
+                                             └─ /northwind/* ─▶ Northwind OData V2   (Destination)
+ Postman/curl ─▶ POST /http/* (Basic Auth) ─▶ iFlows ─▶ notifications ─▶ 🔔 in Launchpad
+ Cron 09:00 ─────────────────────────────────▶ timer iFlow ──┘
+ saas-registry ─▶ PUT/DELETE /callback/v1.0/tenants/{id} ─▶ /t/{id}/  (Hello World per tenant)
+```
+
+| SAP BTP service | Replacement |
+|---|---|
+| Business Application Studio, SAPUI5 | UI5 Tooling (`@ui5/cli`), SAPUI5 1.136 CDN |
+| HTML5 Application Repository + Cloud Foundry | Cloudflare Workers (static assets + API) |
+| `mbt build` / `cf deploy` | `build.sh` / `wrangler deploy` |
+| SAP Continuous Integration and Delivery | GitHub Actions (`.github/workflows/deploy.yml`) |
+| SAP Build Work Zone | SAP Fiori Launchpad sandbox (`launchpad/`) |
+| Destination service | `DESTINATION_NORTHWIND` variable + proxy route |
+| Integration Suite (Cloud Integration) | HTTP routes in `worker/index.js`, Basic Auth |
+| iFlow Timer | Cron Trigger (`worker/wrangler.toml`) |
+| saas-registry + XSUAA (`tenant-mode: shared`) | tenant callback API, tenant routing `/t/{id}/`, per-tenant data in KV |
+| Role collections | Basic Auth credentials (shared privately) |
+
+## Practical Work 1 — UI5 apps, Git, CI/CD, Work Zone
+
+| Task | Implementation |
+|---|---|
+| 1.1 Hello World: create, run, deploy | `apps/helloworld` |
+| 1.2 Git/GitHub | this repository |
+| 1.3 CI/CD | push to `main` → build → deploy ([Actions](../../actions)) |
+| 1.4 Publish in Work Zone | Launchpad tile **Hello World** |
+| 2.1 Destination → Northwind OData | `/northwind/` → `services.odata.org/V2/Northwind/Northwind.svc` |
+| 2.2 Suppliers app | `apps/suppliers` (SAPUI5 smart controls, OData V2) |
+| 2.3 List Report + filters via annotations | `UI.SelectionFields`, `UI.LineItem` in `annotations/annotation.xml` |
+| 2.4 Object Page, Products, navigation | `UI.HeaderInfo`, `UI.FieldGroup`, Products table, list ↔ object routing |
+| 2.5 Build, deploy, publish Suppliers | Launchpad tile **Suppliers** |
+
+## Practical Work 2 — Integration flows
+
+Base URL `https://cloud-pr-dec26.cloud-pr-dec26.workers.dev`. All iFlows accept `POST` with a JSON body and Basic Auth.
+
+| Part | Endpoint | Request body | Result |
+|---|---|---|---|
+| 1. Basic iFlow | `/http/products/details` | `{"productIdentifier":"HT-1000"}` | product details (JSON) |
+| 2. Work Zone notification | `/http/notif` | `{"firstName","lastName","department","verificationCode"}` | notification in Launchpad 🔔 |
+| 3. JSON/XML response | `/http/products/format` | `{"root":{"productIdentifier":"HT-1000","format":"json"}}` | `format=json` → JSON, any other value → XML |
+| 4. Scheduled iFlow | Cron `0 9 * * *` (UTC) | `TIMER_BODY` | daily notification in Launchpad |
+
+```bash
+B=https://cloud-pr-dec26.cloud-pr-dec26.workers.dev
+curl -u USER:PASS -H "Content-Type: application/json" \
+  -d '{"firstName":"Ivan","lastName":"Petrenko","department":"Demo","verificationCode":"200"}' $B/http/notif
+curl -u USER:PASS -H "Content-Type: application/json" \
+  -d '{"root":{"productIdentifier":"HT-1000","format":"xml"}}' $B/http/products/format
+```
+
+## Practical Work 3 — Multitenant SaaS
+
+| Task | Implementation |
+|---|---|
+| Hello World as SaaS in Provider | `/t/{tenant}/` serves the same Hello World build; the app shows its tenant; data (`/t/{tenant}/api/info`) is isolated per tenant |
+| Consumer subaccount + subscription | `PUT /callback/v1.0/tenants/consumer1` (saas-registry callback); `DELETE` unsubscribes |
+| Work Zone tile for the consumer | Launchpad tile **Hello World SaaS (consumer1)** → `/t/consumer1/` |
+
+Unsubscribed tenants get `404`.
+
+## Repository structure
+
+```
+apps/helloworld/        PR1, PR3 — SAPUI5 app
+apps/suppliers/         PR1 — List Report / Object Page on Northwind
+launchpad/              Work Zone replacement (Fiori Launchpad sandbox + notifications)
+worker/index.js         Destination proxy, iFlows (PR2), SaaS provisioning (PR3)
+worker/wrangler.toml    deployment descriptor (mta.yaml analogue), cron, KV
+build.sh                build of all UI5 apps (mbt build analogue)
+.github/workflows/      CI/CD
+```
+
+## Run locally
+
 ```bash
 npm ci
 printf 'IFLOW_USER=student\nIFLOW_PASS=local-dev\n' > worker/.dev.vars
-npm run dev                       # http://localhost:8787
+npm run dev                                   # http://localhost:8787
+curl "http://localhost:8787/__scheduled?cron=0+9+*+*+*"   # trigger the timer iFlow
 ```
 
-## Перевірка
-```bash
-B=http://localhost:8787; A="-u student:local-dev -H Content-Type:application/json"
-curl $A -d '{"productIdentifier":"HT-1000"}' $B/http/products/details                          # ПР2.1
-curl $A -d '{"firstName":"Ivan","lastName":"Petrenko","department":"Demo","verificationCode":"200"}' $B/http/notif   # ПР2.2 → дзвіночок
-curl $A -d '{"root":{"productIdentifier":"HT-1000","format":"xml"}}' $B/http/products/format   # ПР2.3 (json|xml)
-curl "$B/__scheduled?cron=0+9+*+*+*"                                                          # ПР2.4 (лише локально)
-curl $A -X PUT $B/callback/v1.0/tenants/consumer1 && curl $B/t/consumer1/api/info                               # ПР3
-```
+## Deploy
 
-## Деплой
-Push у `main` → GitHub Actions: `npm ci` → `build.sh` → `wrangler deploy`.
-Секрети репозиторію: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`; секрети Worker: `wrangler secret put IFLOW_USER|IFLOW_PASS`.
+On every push to `main`, the pipeline runs `npm ci`, then `./build.sh`, then `wrangler deploy`.
+Repository secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`. Worker secrets: `IFLOW_USER`, `IFLOW_PASS`.
+
+## Differences from SAP BTP
+
+- Suppliers uses SAPUI5 smart controls driven by the same annotations instead of the Fiori Elements V2 template, because that template needs the BTP/ushell runtime.
+- The ESPM product API from the SAP tutorial is replaced by a small built-in product catalogue.
+- Provider and consumer share one Launchpad, and access control uses Basic Auth instead of XSUAA role collections.
