@@ -1,0 +1,81 @@
+{
+ "_version": "1.59.0",
+ "sap.app": {
+  "id": "suppliers",
+  "type": "application",
+  "title": "Suppliers",
+  "applicationVersion": {
+   "version": "1.0.0"
+  },
+  "dataSources": {
+   "mainService": {
+    "uri": "/northwind/",
+    "type": "OData",
+    "settings": {
+     "odataVersion": "2.0",
+     "annotations": [
+      "annotation"
+     ]
+    }
+   },
+   "annotation": {
+    "uri": "annotations/annotation.xml",
+    "type": "ODataAnnotation"
+   }
+  }
+ },
+ "sap.ui5": {
+  "dependencies": {
+   "libs": {
+    "sap.m": {},
+    "sap.ui.comp": {},
+    "sap.uxap": {}
+   }
+  },
+  "models": {
+   "": {
+    "dataSource": "mainService",
+    "settings": {
+     "defaultBindingMode": "OneWay", "useBatch": false
+    }
+   }
+  },
+  "rootView": {
+   "viewName": "suppliers.view.App",
+   "type": "XML",
+   "id": "app",
+   "async": true
+  },
+  "routing": {
+   "config": {
+    "routerClass": "sap.m.routing.Router",
+    "async": true,
+    "type": "View",
+    "viewType": "XML",
+    "path": "suppliers.view",
+    "controlId": "app",
+    "controlAggregation": "pages"
+   },
+   "routes": [
+    {
+     "pattern": "",
+     "name": "list",
+     "target": "list"
+    },
+    {
+     "pattern": "Suppliers({id})",
+     "name": "supplier",
+     "target": "supplier"
+    }
+   ],
+   "targets": {
+    "list": {
+     "name": "List"
+    },
+    "supplier": {
+     "name": "Supplier"
+    }
+   }
+  }
+ }
+}

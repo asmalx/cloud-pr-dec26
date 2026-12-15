@@ -1,0 +1,1 @@
+sap.ui.define(["sap/ui/core/UIComponent"], C => C.extend("suppliers.Component", { metadata: { manifest: "json" }, init() { C.prototype.init.apply(this, arguments); this.getRouter().initialize(); } }));

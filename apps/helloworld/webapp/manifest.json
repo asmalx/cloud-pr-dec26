@@ -1,0 +1,4 @@
+{ "_version": "1.59.0",
+  "sap.app": { "id": "helloworld", "type": "application", "title": "Hello World", "applicationVersion": { "version": "1.0.0" } },
+  "sap.ui5": { "rootView": { "viewName": "helloworld.view.Main", "type": "XML", "id": "main" },
+               "dependencies": { "libs": { "sap.m": {} } } } }

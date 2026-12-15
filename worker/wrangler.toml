@@ -1,0 +1,9 @@
+name = "cloud-pr-dec26"
+main = "index.js"
+compatibility_date = "2026-12-01"
+assets = { directory = "../dist", binding = "ASSETS" }          # launchpad + UI5 apps (замість HTML5 Repo + Work Zone)
+triggers = { crons = ["0 9 * * *"] }          # ПР2.4: Timer щодня о 09:00 UTC
+kv_namespaces = [{ binding = "KV", id = "REPLACE_KV_ID" }]
+
+[vars]
+TIMER_BODY = '{"firstName":"Scheduler","lastName":"Timer","department":"Demo","verificationCode":"timer"}'

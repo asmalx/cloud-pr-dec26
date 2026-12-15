@@ -1,0 +1,3 @@
+specVersion: "4.0"
+metadata: { name: helloworld }
+type: application
